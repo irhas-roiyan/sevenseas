@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Bajak Laut</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Baloo+2:wght@400;600;800&family=Great+Vibes&family=Cinzel:wght@400;600;800&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #1a3a52 0%, #0d1b2a 100%); min-height: 100vh; }
+        .page { display: none; } .page.active { display: block; }
+        
+        .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+        .login-box { background: white; padding: 3rem; border-radius: 30px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-width: 500px; width: 100%; }
+        .login-box h1 { font-family: 'Baloo 2', cursive; font-size: 2.5rem; color: #b8860b; text-align: center; margin-bottom: 0.5rem; }
+        .plane-logo { text-align: center; font-size: 4rem; margin-bottom: 1rem; animation: rock 3s ease-in-out infinite; }
+        @keyframes rock { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #2C3E50; }
+        .form-group input { width: 100%; padding: 1rem; border: 2px solid #E0E0E0; border-radius: 12px; font-size: 1rem; font-family: 'Poppins', sans-serif; }
+        .form-group input:focus { outline: none; border-color: #4ECDC4; }
+        .start-btn { width: 100%; padding: 1.2rem; background: linear-gradient(135deg, #8b0000, #b8860b); color: white; border: none; border-radius: 12px; font-size: 1.2rem; font-weight: 700; cursor: pointer; font-family: 'Baloo 2', cursive; margin-top: 1rem; transition: all 0.3s; }
+        .start-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(139,0,0,0.4); }
+        
+        header { background: linear-gradient(135deg, #4a2c1a, #6b3410); padding: 1.5rem 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.4); position: sticky; top: 0; z-index: 100; border-bottom: 3px solid #b8860b; }
+        .header-content { max-width: 1600px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        header h1 { font-family: 'Baloo 2', cursive; color: white; font-size: 1.8rem; }
+        .header-right { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .passport-btn { background: #f5e9c8; color: #4a2c1a; padding: 0.8rem 1.5rem; border-radius: 50px; border: 2px solid #b8860b; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; transition: all 0.3s; }
+        .passport-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .user-badge { background: rgba(255,255,255,0.3); color: white; padding: 0.8rem 1.5rem; border-radius: 50px; font-weight: 600; }
+        
+        .map-page { background: linear-gradient(180deg, #1a3a52 0%, #0d1b2a 100%); min-height: 100vh; padding: 2rem; }
+        .map-container { max-width: 1400px; margin: 0 auto; }
+        .map-title { background: linear-gradient(135deg, #fdf6e3, #f5e9c8); padding: 2rem; border-radius: 20px; text-align: center; margin-bottom: 2rem; box-shadow: 0 8px 30px rgba(0,0,0,0.3); border: 3px solid #b8860b; }
+        .map-title h2 { font-family: 'Baloo 2', cursive; font-size: 2.5rem; color: #4a2c1a; margin-bottom: 0.5rem; }
+        .world-map-box { background: linear-gradient(135deg, #fdf6e3, #f5e9c8); padding: 2rem; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.4); margin-bottom: 2rem; position: relative; border: 3px solid #b8860b; }
+        
+        #mapWrap { position: relative; width: 100%; background: linear-gradient(180deg, #2c5f7c 0%, #1a3a52 100%); border-radius: 15px; overflow: hidden; }
+        #chartdiv { width: 100%; height: 550px; }
+        
+        #plane { position: absolute; font-size: 3.5rem; cursor: move; user-select: none; z-index: 100; filter: drop-shadow(3px 3px 8px rgba(0,0,0,0.7)); transition: transform 0.1s; top: 80px; left: 60px; }
+        #plane.dragging { transform: scale(1.4); cursor: grabbing; }
+        
+        .continent-legend { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin-top: 1.5rem; padding: 1rem; background: #f8f9fa; border-radius: 12px; }
+        .legend-item { display: flex; align-items: center; gap: 0.5rem; background: white; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; font-weight: 600; font-size: 0.95rem; }
+        .legend-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .legend-color { width: 20px; height: 20px; border-radius: 4px; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+        .legend-item.visited { background: #d5f5e3; }
+        
+        .progress-box { background: linear-gradient(135deg, #fdf6e3, #f5e9c8); padding: 2rem; border-radius: 20px; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,0.3); border: 3px solid #b8860b; }
+        .progress-box h3 { font-family: 'Baloo 2', cursive; font-size: 1.8rem; color: #4a2c1a; margin-bottom: 1rem; }
+        .stats { display: flex; justify-content: center; gap: 2rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .stat { background: linear-gradient(135deg, rgba(184,134,11,0.2), rgba(74,44,26,0.1)); padding: 1.5rem; border-radius: 15px; min-width: 120px; }
+        .stat-number { font-size: 3rem; font-weight: 800; color: #8b0000; font-family: 'Baloo 2', cursive; }
+        .stat-label { font-size: 0.9rem; color: #4a2c1a; }
+        .quiz-btn { padding: 1.2rem 3rem; background: linear-gradient(135deg, #8b0000, #b8860b); color: white; border: none; border-radius: 50px; font-size: 1.3rem; font-weight: 700; cursor: pointer; font-family: 'Baloo 2', cursive; transition: all 0.3s; }
+        .quiz-btn:disabled { background: #95A5A6; cursor: not-allowed; opacity: 0.5; }
+        .quiz-btn:not(:disabled):hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(139,0,0,0.4); }
+        
+        .continent-page { background: linear-gradient(135deg, #1a3a52 0%, #0d1b2a 100%); min-height: 100vh; }
+        .continent-content { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        .back-btn { background: #f5e9c8; color: #4a2c1a; padding: 1rem 2rem; border-radius: 50px; border: 2px solid #b8860b; font-weight: 700; cursor: pointer; margin-bottom: 2rem; font-size: 1.1rem; transition: all 0.3s; }
+        .back-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
+        .hero { background: linear-gradient(135deg, #fdf6e3, #f5e9c8); padding: 3rem; border-radius: 25px; text-align: center; margin-bottom: 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.4); border: 3px solid #b8860b; }
+        .hero-icon { font-size: 6rem; margin-bottom: 1rem; }
+        .hero h2 { font-family: 'Baloo 2', cursive; font-size: 3.5rem; color: #4a2c1a; margin-bottom: 1rem; }
+        .hero p { font-size: 1.3rem; color: #4a2c1a; line-height: 1.8; }
+        .section { background: linear-gradient(135deg, #fdf6e3, #f5e9c8); padding: 2.5rem; border-radius: 25px; margin-bottom: 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.4); border: 3px solid #b8860b; }
+        .section h3 { font-family: 'Baloo 2', cursive; font-size: 2rem; color: #4a2c1a; margin-bottom: 1.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+        .stat-card { background: linear-gradient(135deg, #fff8dc, #f0e2b6); padding: 1.5rem; border-radius: 15px; border-left: 5px solid #8b0000; }
+        .stat-card h4 { color: #8b0000; margin-bottom: 0.8rem; font-weight: 700; }
+        .landmarks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; }
+        .landmark { background: #fff8dc; border: 3px solid #b8860b; padding: 1.5rem; border-radius: 15px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .landmark:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(184,134,11,0.4); border-color: #8b0000; }
+        .landmark-icon { font-size: 3rem; margin-bottom: 0.8rem; }
+        .landmark-name { font-weight: 700; margin-bottom: 0.5rem; color: #4a2c1a; }
+        .fun-facts { background: linear-gradient(135deg, rgba(184,134,11,0.2), rgba(139,0,0,0.15)); padding: 2rem; border-radius: 15px; }
+        .fun-facts ul { list-style: none; }
+        .fun-facts li { padding: 1rem; margin-bottom: 0.8rem; background: #fff8dc; border-radius: 10px; padding-left: 3rem; position: relative; color: #4a2c1a; }
+        .fun-facts li::before { content: '⚓'; position: absolute; left: 1rem; font-size: 1.5rem; }
+        
+        .passport-page { background: linear-gradient(135deg, #2c1810, #1a0f08); min-height: 100vh; padding: 2rem; }
+        .passport-book { max-width: 1000px; margin: 0 auto; background: linear-gradient(135deg, #fdf6e3, #f5e9c8); padding: 3rem; border-radius: 20px; border: 12px solid #4a2c1a; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+        .passport-cover { text-align: center; margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 3px double #4a2c1a; }
+        .passport-cover h2 { font-family: 'Baloo 2', cursive; font-size: 2.5rem; color: #4a2c1a; }
+        .holder-info { background: #fff8dc; padding: 2rem; border-radius: 15px; margin-bottom: 2rem; border: 2px solid #b8860b; }
+        .stamps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-bottom: 2rem; }
+        .stamp { background: white; padding: 1.5rem; border-radius: 10px; text-align: center; transform: rotate(-2deg); border: 4px solid; }
+        .stamp:nth-child(even) { transform: rotate(2deg); }
+        .stamp.na { border-color: #5B9BD5; } .stamp.sa { border-color: #ED7D31; } .stamp.eu { border-color: #A569BD; }
+        .stamp.af { border-color: #F1C40F; } .stamp.as { border-color: #58D68D; } .stamp.au { border-color: #CD6155; } .stamp.an { border-color: #95A5A6; }
+        .stamp-icon { font-size: 3rem; margin-bottom: 0.5rem; }
+        .stamp-name { font-weight: 700; font-family: 'Baloo 2', cursive; }
+        
+        /* ===== CERTIFICATE STYLES ===== */
+        .certificate-page {
+            background: linear-gradient(135deg, #1a2942 0%, #2c3e50 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .certificate {
+            width: 100%;
+            max-width: 1100px;
+            aspect-ratio: 1.414 / 1; /* A4 landscape ratio */
+            background: linear-gradient(135deg, #fdf6e3 0%, #f5e9c8 100%);
+            position: relative;
+            padding: 40px 60px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+        }
+        
+        /* Outer decorative border */
+        .certificate::before {
+            content: '';
+            position: absolute;
+            top: 15px; left: 15px; right: 15px; bottom: 15px;
+            border: 4px double #c9a961;
+            pointer-events: none;
+        }
+        .certificate::after {
+            content: '';
+            position: absolute;
+            top: 25px; left: 25px; right: 25px; bottom: 25px;
+            border: 1px solid #c9a961;
+            pointer-events: none;
+        }
+        
+        /* Watermark globe */
+        .cert-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28rem;
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        /* Corner ornaments */
+        .cert-corner {
+            position: absolute;
+            font-size: 2.5rem;
+            opacity: 0.6;
+            z-index: 1;
+        }
+        .cert-corner.tl { top: 35px; left: 40px; }
+        .cert-corner.tr { top: 35px; right: 40px; }
+        .cert-corner.bl { bottom: 35px; left: 40px; }
+        .cert-corner.br { bottom: 35px; right: 40px; }
+        
+        /* Certificate content above decorations */
+        .cert-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        /* Header */
+        .cert-medal {
+            text-align: center;
+            font-size: 3.5rem;
+            line-height: 1;
+            margin-bottom: 0.3rem;
+        }
+        
+        .cert-title {
+            font-family: 'Cinzel', serif;
+            text-align: center;
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: #1a2942;
+            letter-spacing: 6px;
+            margin-bottom: 0.2rem;
+        }
+        
+        .cert-subtitle {
+            font-family: 'Cinzel', serif;
+            text-align: center;
+            font-size: 0.95rem;
+            color: #8b6f1d;
+            letter-spacing: 8px;
+            margin-bottom: 1.2rem;
+        }
+        
+        .cert-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .cert-divider .line {
+            flex: 0 0 80px;
+            height: 1px;
+            background: #c9a961;
+        }
+        .cert-divider .ornament {
+            font-size: 1.2rem;
+            color: #c9a961;
+        }
+        
+        /* Award statement */
+        .cert-given-to {
+            text-align: center;
+            font-style: italic;
+            color: #5a4a2c;
+            font-size: 1.05rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .cert-name {
+            text-align: center;
+            font-family: 'Great Vibes', cursive;
+            font-size: 4rem;
+            color: #b8860b;
+            line-height: 1;
+            margin-bottom: 0.3rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .cert-name-underline {
+            width: 60%;
+            margin: 0 auto 0.8rem;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #c9a961, transparent);
+        }
+        
+        .cert-school {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #5a4a2c;
+            margin-bottom: 1rem;
+        }
+        
+        .cert-statement {
+            text-align: center;
+            font-size: 1.1rem;
+            color: #2c3e50;
+            line-height: 1.6;
+            font-weight: 500;
+            max-width: 700px;
+            margin: 0 auto 1.2rem;
+        }
+        
+        /* Achievement section */
+        .cert-achievement {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: rgba(201, 169, 97, 0.1);
+            border-top: 1px solid #c9a961;
+            border-bottom: 1px solid #c9a961;
+            padding: 0.8rem 1rem;
+            margin: 0.5rem 0 1rem;
+        }
+        
+        .cert-stat {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .cert-stat-icon { font-size: 1.4rem; margin-bottom: 0.2rem; }
+        .cert-stat-value { font-size: 1.3rem; font-weight: 800; color: #1a2942; font-family: 'Cinzel', serif; }
+        .cert-stat-label { font-size: 0.7rem; color: #8b6f1d; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .cert-stat-divider {
+            width: 1px;
+            height: 40px;
+            background: #c9a961;
+            opacity: 0.5;
+        }
+        
+        /* Stars */
+        .cert-stars {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 0.8rem;
+            letter-spacing: 0.5rem;
+        }
+        .cert-star { color: #d4d4d4; }
+        .cert-star.active { color: #f1c40f; text-shadow: 0 0 8px rgba(241,196,15,0.5); }
+        
+        /* Level */
+        .cert-level {
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1a2942;
+            margin-bottom: 0.5rem;
+        }
+        .cert-level-icon { font-size: 1.4rem; vertical-align: middle; }
+        
+        /* Footer with signatures and date */
+        .cert-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding-top: 1rem;
+        }
+        
+        .cert-signature {
+            text-align: center;
+            flex: 0 0 200px;
+        }
+        .cert-sig-line {
+            border-top: 1px solid #5a4a2c;
+            margin-bottom: 0.3rem;
+        }
+        .cert-sig-name {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.4rem;
+            color: #1a2942;
+            line-height: 1;
+            margin-bottom: 0.2rem;
+        }
+        .cert-sig-title { font-size: 0.7rem; color: #5a4a2c; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .cert-seal {
+            position: relative;
+            text-align: center;
+            flex: 0 0 120px;
+        }
+        .cert-seal-circle {
+            width: 90px;
+            height: 90px;
+            border: 3px double #b8860b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto;
+            background: rgba(184, 134, 11, 0.05);
+            transform: rotate(-12deg);
+        }
+        .cert-seal-text {
+            font-family: 'Cinzel', serif;
+            font-size: 0.65rem;
+            color: #b8860b;
+            letter-spacing: 1px;
+            margin-top: 0.3rem;
+            text-transform: uppercase;
+        }
+        
+        /* Action buttons (only visible on screen) */
+        .cert-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .cert-btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Baloo 2', cursive;
+            transition: all 0.3s;
+        }
+        .cert-btn.print {
+            background: linear-gradient(135deg, #b8860b, #f1c40f);
+            color: white;
+        }
+        .cert-btn.back {
+            background: white;
+            color: #2c3e50;
+        }
+        .cert-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        
+        .quiz-page { background: linear-gradient(135deg, #1a3a52 0%, #0d1b2a 100%); min-height: 100vh; padding: 2rem; }
+        .quiz-container { max-width: 900px; margin: 0 auto; }
+        .quiz-header { background: linear-gradient(135deg, #fdf6e3, #f5e9c8); padding: 2rem; border-radius: 25px; text-align: center; margin-bottom: 2rem; border: 3px solid #b8860b; }
+        .quiz-header h2 { font-family: 'Baloo 2', cursive; font-size: 2.5rem; color: #4a2c1a; }
+        .question-card { background: linear-gradient(135deg, #fdf6e3, #f5e9c8); padding: 3rem; border-radius: 25px; margin-bottom: 2rem; border: 3px solid #b8860b; }
+        .question-text { font-size: 1.5rem; font-weight: 600; margin-bottom: 2rem; color: #4a2c1a; }
+        .options { display: grid; gap: 1rem; }
+        .option { background: #fff8dc; padding: 1.5rem; border: 3px solid #b8860b; border-radius: 15px; cursor: pointer; font-size: 1.1rem; transition: all 0.3s; color: #4a2c1a; }
+        .option:hover { border-color: #8b0000; background: rgba(139,0,0,0.1); }
+        .option.selected { border-color: #8b0000; background: rgba(139,0,0,0.2); }
+        .option.correct { border-color: #2ECC71; background: rgba(46,204,113,0.2); }
+        .option.incorrect { border-color: #E74C3C; background: rgba(231,76,60,0.2); }
+        .quiz-result { background: linear-gradient(135deg, #fdf6e3, #f5e9c8); padding: 3rem; border-radius: 25px; text-align: center; border: 3px solid #b8860b; }
+        .result-emoji { font-size: 6rem; }
+        .result-score { font-size: 3rem; font-weight: 800; color: #8b0000; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; z-index: 1000; }
+        .modal.active { display: flex; }
+        .modal-box { background: linear-gradient(135deg, #fdf6e3, #f5e9c8); padding: 3rem; border-radius: 25px; max-width: 600px; width: 90%; text-align: center; border: 3px solid #b8860b; }
+        .modal-icon { font-size: 5rem; }
+        .modal-box h3 { font-family: 'Baloo 2', cursive; font-size: 2.2rem; color: #4a2c1a; margin: 1rem 0; }
+        .close-btn { padding: 1rem 2rem; background: linear-gradient(135deg, #8b0000, #b8860b); color: white; border: none; border-radius: 50px; cursor: pointer; margin-top: 1rem; font-weight: 600; font-size: 1rem; }
+        
+        .loading { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(13,27,42,0.95); align-items: center; justify-content: center; z-index: 2000; flex-direction: column; }
+        .loading.active { display: flex; }
+        .loading-plane { font-size: 5rem; animation: sail 1.5s ease-in-out infinite; }
+        @keyframes sail { 0%, 100% { transform: rotate(-15deg) translateY(0); } 50% { transform: rotate(15deg) translateY(-10px); } }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .loading-text { color: white; font-family: 'Baloo 2', cursive; font-size: 1.8rem; margin-top: 2rem; }
+        
+        /* Music control button - floating bottom right */
+        .music-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b0000, #b8860b);
+            color: white;
+            border: 3px solid #fdf6e3;
+            font-size: 1.6rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            z-index: 999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .music-toggle.visible { display: flex; }
+        .music-toggle:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(184,134,11,0.6); }
+        .music-toggle.muted { background: linear-gradient(135deg, #555, #777); }
+        
+        @media print {
+            .music-toggle { display: none !important; }
+            @page {
+                size: A4 landscape;
+                margin: 0;
+            }
+            
+            html, body {
+                width: 297mm;
+                height: 210mm;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white !important;
+                overflow: hidden;
+            }
+            
+            /* Hide everything by default */
+            body * { visibility: hidden; }
+            
+            /* Show only the certificate and its contents */
+            .certificate, .certificate * { visibility: visible; }
+            
+            /* Position and resize certificate to fit one page exactly */
+            .certificate {
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 297mm !important;
+                height: 210mm !important;
+                max-width: none !important;
+                aspect-ratio: auto !important;
+                margin: 0 !important;
+                padding: 30px 50px !important;
+                box-shadow: none !important;
+                box-sizing: border-box !important;
+                overflow: hidden !important;
+                page-break-inside: avoid !important;
+                page-break-after: avoid !important;
+            }
+            
+            /* Hide action buttons when printing */
+            .cert-actions { display: none !important; }
+            
+            /* Reset background */
+            .certificate-page {
+                background: white !important;
+                padding: 0 !important;
+                min-height: auto !important;
+                display: block !important;
+            }
+        }
+    </style>
+    
+    <!-- amCharts 5 - Real continent map from CDN -->
+    <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/map.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/geodata/continentsLow.js"></script>
+</head>
+<body>
+    <div class="loading" id="loading">
+        <div class="loading-plane">⛵</div>
+        <div class="loading-text">Mempersiapkan pelayaran...</div>
+    </div>
+
+    <div class="page active" id="loginPage">
+        <div class="login-screen">
+            <div class="login-box">
+                <div class="plane-logo">⛵</div>
+                <h1>Petualangan Bajak Laut</h1>
+                <p style="text-align: center; margin-bottom: 2rem; color: #7F8C8D;">Pelayaran Tujuh Samudera</p>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Nama Kapten</label>
+                        <input type="text" id="studentName" required placeholder="Masukkan nama kapten">
+                    </div>
+                    <div class="form-group">
+                        <label>Asal Sekolah</label>
+                        <input type="text" id="schoolName" required placeholder="Masukkan nama sekolah">
+                    </div>
+                    <button type="submit" class="start-btn">🏴‍☠️ Mulai Pelayaran!</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="page" id="mapPage">
+        <div class="map-page">
+            <header>
+                <div class="header-content">
+                    <h1>🏴‍☠️ Petualangan Bajak Laut</h1>
+                    <div class="header-right">
+                        <button class="passport-btn" onclick="showPassport()">📖 Buku Kapten</button>
+                        <div class="user-badge"><span id="userName"></span> • <span id="userSchool"></span></div>
+                    </div>
+                </div>
+            </header>
+            
+            <div class="map-container">
+                <div class="map-title">
+                    <h2>🗺️ Peta Pelayaran</h2>
+                    <p>Seret kapal ke pulau atau klik pulau untuk berlabuh!</p>
+                </div>
+                
+                <div class="world-map-box">
+                    <div id="mapWrap">
+                        <div id="chartdiv"></div>
+                        <div id="plane">⛵</div>
+                    </div>
+                    
+                    <div class="continent-legend">
+                        <div class="legend-item" data-continent="na" onclick="visitContinent('na')">
+                            <div class="legend-color" style="background: #5B9BD5;"></div>
+                            <span>🗽 Amerika Utara</span>
+                        </div>
+                        <div class="legend-item" data-continent="sa" onclick="visitContinent('sa')">
+                            <div class="legend-color" style="background: #ED7D31;"></div>
+                            <span>🦜 Amerika Selatan</span>
+                        </div>
+                        <div class="legend-item" data-continent="eu" onclick="visitContinent('eu')">
+                            <div class="legend-color" style="background: #A569BD;"></div>
+                            <span>🏰 Eropa</span>
+                        </div>
+                        <div class="legend-item" data-continent="af" onclick="visitContinent('af')">
+                            <div class="legend-color" style="background: #F1C40F;"></div>
+                            <span>🦁 Afrika</span>
+                        </div>
+                        <div class="legend-item" data-continent="as" onclick="visitContinent('as')">
+                            <div class="legend-color" style="background: #58D68D;"></div>
+                            <span>🏯 Asia</span>
+                        </div>
+                        <div class="legend-item" data-continent="au" onclick="visitContinent('au')">
+                            <div class="legend-color" style="background: #CD6155;"></div>
+                            <span>🦘 Australia</span>
+                        </div>
+                        <div class="legend-item" data-continent="an" onclick="visitContinent('an')">
+                            <div class="legend-color" style="background: #D5DBDB;"></div>
+                            <span>🐧 Antartika</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="progress-box">
+                    <h3>⚓ Catatan Pelayaran</h3>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-number" id="visitCount">0</div>
+                            <div class="stat-label">Pulau Dijelajahi</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-number">7</div>
+                            <div class="stat-label">Total Pulau</div>
+                        </div>
+                    </div>
+                    <button class="quiz-btn" id="quizBtn" onclick="startQuiz()" disabled>
+                        🗡️ Tantangan Bajak Laut (Jelajahi semua pulau dulu!)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="continentPages"></div>
+
+    <div class="page" id="passportPage">
+        <div class="passport-page">
+            <button class="back-btn" onclick="goToMap()">⬅️ Kembali Berlayar</button>
+            <div class="passport-book">
+                <div class="passport-cover">
+                    <div style="font-size: 4rem;">📜</div>
+                    <h2>BUKU KAPTEN</h2>
+                    <p>Catatan Pelayaran</p>
+                </div>
+                <div class="holder-info">
+                    <h3 style="color: #4a2c1a; font-family: 'Baloo 2', cursive; margin-bottom: 1rem;">⚓ Identitas Kapten</h3>
+                    <p><strong>Nama Kapten:</strong> <span id="passportName"></span></p>
+                    <p><strong>Asal Sekolah:</strong> <span id="passportSchool"></span></p>
+                </div>
+                <div id="passportStats" style="text-align: center; margin-bottom: 2rem; font-size: 1.2rem; color: #4a2c1a;"></div>
+                <div class="stamps-grid" id="stampsGrid"></div>
+                <button class="start-btn" onclick="showCertificate()" style="background: linear-gradient(135deg, #b8860b, #f1c40f);">🏆 Piagam Bajak Laut Sejati</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="page" id="certificatePage">
+        <div class="certificate-page">
+            <div class="certificate" id="certificate">
+                <div class="cert-watermark">🏴‍☠️</div>
+                <div class="cert-corner tl">⚓</div>
+                <div class="cert-corner tr">⚓</div>
+                <div class="cert-corner bl">⚓</div>
+                <div class="cert-corner br">⚓</div>
+                
+                <div class="cert-content">
+                    <div class="cert-medal">🏴‍☠️</div>
+                    <div class="cert-title">PIAGAM</div>
+                    <div class="cert-subtitle">BAJAK LAUT SEJATI</div>
+                    
+                    <div class="cert-divider">
+                        <div class="line"></div>
+                        <div class="ornament">⚓ ⛵ ⚓</div>
+                        <div class="line"></div>
+                    </div>
+                    
+                    <div class="cert-given-to">Dengan bangga dianugerahkan kepada Kapten</div>
+                    <div class="cert-name" id="certName">—</div>
+                    <div class="cert-name-underline"></div>
+                    <div class="cert-school" id="certSchool">—</div>
+                    
+                    <div class="cert-statement">
+                        Atas keberanian dan ketangguhannya menjelajahi <strong>7 benua di dunia</strong>,
+                        mengarungi tujuh samudera, dan menemukan berbagai harta karun pengetahuan
+                    </div>
+                    
+                    <div class="cert-stars" id="certStars"></div>
+                    <div class="cert-level" id="certLevel"></div>
+                    
+                    <div class="cert-achievement">
+                        <div class="cert-stat">
+                            <div class="cert-stat-icon">🏝️</div>
+                            <div class="cert-stat-value" id="certContinents">7/7</div>
+                            <div class="cert-stat-label">Pulau Dijelajahi</div>
+                        </div>
+                        <div class="cert-stat-divider"></div>
+                        <div class="cert-stat">
+                            <div class="cert-stat-icon">💎</div>
+                            <div class="cert-stat-value" id="certLandmarks">28</div>
+                            <div class="cert-stat-label">Harta Ditemukan</div>
+                        </div>
+                        <div class="cert-stat-divider"></div>
+                        <div class="cert-stat">
+                            <div class="cert-stat-icon">🗡️</div>
+                            <div class="cert-stat-value" id="certQuiz">—</div>
+                            <div class="cert-stat-label">Skor Tantangan</div>
+                        </div>
+                    </div>
+                    
+                    <div class="cert-footer">
+                        <div class="cert-signature">
+                            <div class="cert-sig-name">Kapten Hitam ☠</div>
+                            <div class="cert-sig-line"></div>
+                            <div class="cert-sig-title">Petualangan Bajak Laut</div>
+                        </div>
+                        
+                        <div class="cert-seal">
+                            <div class="cert-seal-circle">🏴‍☠️</div>
+                            <div class="cert-seal-text" id="certDate"></div>
+                        </div>
+                        
+                        <div class="cert-signature">
+                            <div class="cert-sig-name" id="certSchoolSig">—</div>
+                            <div class="cert-sig-line"></div>
+                            <div class="cert-sig-title">Sekolah Asal</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="cert-actions">
+                <button class="cert-btn back" onclick="showPassport()">⬅️ Kembali ke Buku Kapten</button>
+                <button class="cert-btn print" onclick="window.print()">🖨️ Cetak Piagam</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="page" id="quizPage">
+        <div class="quiz-page">
+            <button class="back-btn" onclick="goToMap()">⬅️ Kembali Berlayar</button>
+            <div class="quiz-container" id="quizContainer"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-box" id="modalContent">
+            <button class="close-btn" onclick="closeModal()">Tutup</button>
+        </div>
+    </div>
+
+    <!-- Background music: Pirates by NastelBom from Pixabay -->
+    <!-- Place pirates.mp3 in the same folder as this HTML file -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="pirates.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Floating music toggle button -->
+    <button class="music-toggle" id="musicToggle" onclick="toggleMusic()" title="Musik">🔊</button>
+
+    <script>
+        // Mapping from amCharts continent IDs to our IDs
+        // amCharts uses: africa, antarctica, asia, europe, northAmerica, oceania, southAmerica
+        const amchartsToMine = {
+            'northAmerica': 'na',
+            'southAmerica': 'sa',
+            'europe': 'eu',
+            'africa': 'af',
+            'asia': 'as',
+            'oceania': 'au',
+            'antarctica': 'an'
+        };
+        
+        const continentColors = {
+            'na': '#5B9BD5', 'sa': '#ED7D31', 'eu': '#A569BD',
+            'af': '#F1C40F', 'as': '#58D68D', 'au': '#CD6155', 'an': '#D5DBDB'
+        };
+
+        const continentData = {
+            'na': { name: 'Amerika Utara', icon: '🗽', description: 'Benua dengan ekonomi terbesar dan teknologi paling maju.', stats: { 'Populasi': '579 juta orang', 'Luas': '24,71 juta km²', 'Negara': '23 negara', 'Bahasa': 'Inggris, Spanyol, Prancis' }, landmarks: [ { name: 'Patung Liberty', country: 'AS', icon: '🗽', info: 'Simbol kebebasan setinggi 93 meter.' }, { name: 'Grand Canyon', country: 'AS', icon: '🏞️', info: 'Ngarai raksasa sepanjang 446 km.' }, { name: 'Niagara Falls', country: 'AS/Kanada', icon: '💦', info: 'Air terjun terkenal.' }, { name: 'Chichen Itza', country: 'Meksiko', icon: '🏛️', info: 'Kota kuno Maya.' } ], facts: [ 'Grand Canyon terlihat dari luar angkasa', 'Kanada punya garis pantai terpanjang', 'AS punya taman nasional terbesar' ] },
+            'sa': { name: 'Amerika Selatan', icon: '🦜', description: 'Benua dengan hutan hujan Amazon terbesar.', stats: { 'Populasi': '430 juta orang', 'Luas': '17,84 juta km²', 'Negara': '12 negara', 'Amazon': 'Hasilkan 20% oksigen dunia' }, landmarks: [ { name: 'Machu Picchu', country: 'Peru', icon: '🏔️', info: 'Kota kuno Inca.' }, { name: 'Kristus Penebus', country: 'Brasil', icon: '⛪', info: 'Patung 30 meter.' }, { name: 'Hutan Amazon', country: 'Berbagai', icon: '🌳', info: 'Hutan terbesar dunia.' }, { name: 'Angel Falls', country: 'Venezuela', icon: '💧', info: 'Air terjun tertinggi (979m).' } ], facts: [ 'Amazon lebih lebar dari 10 mil', 'Brasil hasilkan kopi terbanyak', 'Gurun Atacama paling kering di Bumi' ] },
+            'eu': { name: 'Eropa', icon: '🏰', description: 'Benua dengan sejarah dan budaya sangat kaya.', stats: { 'Populasi': '740 juta orang', 'Luas': '10,18 juta km²', 'Negara': '50+ negara', 'Bahasa': '200+ bahasa' }, landmarks: [ { name: 'Menara Eiffel', country: 'Prancis', icon: '🗼', info: 'Menara 330 meter di Paris.' }, { name: 'Colosseum', country: 'Italia', icon: '🏛️', info: 'Amfiteater Roma.' }, { name: 'Big Ben', country: 'Inggris', icon: '🕰️', info: 'Menara jam London.' }, { name: 'Parthenon', country: 'Yunani', icon: '🏺', info: 'Kuil kuno 447 SM.' } ], facts: [ 'Vatican City negara terkecil', 'Eropa tak punya gurun', 'Tempat lahir Olimpiade' ] },
+            'af': { name: 'Afrika', icon: '🦁', description: 'Benua dengan keanekaragaman hayati tertinggi.', stats: { 'Populasi': '1,3 miliar orang', 'Luas': '30,37 juta km²', 'Negara': '54 negara', 'Sungai Nil': '6.650 km (terpanjang)' }, landmarks: [ { name: 'Piramida Giza', country: 'Mesir', icon: '🏜️', info: 'Piramida 4.500 tahun.' }, { name: 'Victoria Falls', country: 'Zambia', icon: '💧', info: 'Air terjun 108m.' }, { name: 'Kilimanjaro', country: 'Tanzania', icon: '⛰️', info: 'Gunung tertinggi (5.895m).' }, { name: 'Serengeti', country: 'Tanzania', icon: '🦒', info: 'Migrasi hewan terbesar.' } ], facts: [ 'Sahara seukuran Amerika Serikat', 'Banyak hewan besar', 'Nil mengalir selatan ke utara' ] },
+            'as': { name: 'Asia', icon: '🏯', description: 'Benua terbesar dan terpadat di dunia.', stats: { 'Populasi': '4,7 miliar orang', 'Luas': '44,58 juta km²', 'Negara': '48 negara', 'Everest': '8.848m (tertinggi)' }, landmarks: [ { name: 'Tembok Besar', country: 'China', icon: '🏯', info: 'Panjang 21.000 km!' }, { name: 'Taj Mahal', country: 'India', icon: '🕌', info: 'Keajaiban dunia.' }, { name: 'Borobudur', country: 'Indonesia', icon: '⛩️', info: 'Candi Buddha terbesar.' }, { name: 'Burj Khalifa', country: 'UAE', icon: '🏙️', info: 'Gedung tertinggi 828m.' } ], facts: [ 'Hutan hujan tertua 130 juta tahun', 'Laut Mati titik terendah Bumi', 'China populasi 1,4 miliar' ] },
+            'au': { name: 'Australia', icon: '🦘', description: 'Benua terkecil dengan satwa unik.', stats: { 'Populasi': '25 juta orang', 'Luas': '7,7 juta km²', 'Unik': 'Satu benua = satu negara', 'Great Barrier': 'Terumbu terbesar dunia' }, landmarks: [ { name: 'Opera House', country: 'Australia', icon: '🎭', info: 'Gedung opera unik.' }, { name: 'Great Barrier', country: 'Australia', icon: '🐠', info: 'Terumbu 2.300 km!' }, { name: 'Uluru', country: 'Australia', icon: '🏜️', info: 'Batu raksasa 348m.' }, { name: 'Twelve Apostles', country: 'Australia', icon: '🗿', info: 'Formasi batu kapur.' } ], facts: [ 'Lebih dari 10.000 pantai', '80% hewan tak ada di tempat lain', 'Kangguru di lambang negara' ] },
+            'an': { name: 'Antartika', icon: '🐧', description: 'Benua terdingin di Bumi.', stats: { 'Populasi': 'Tidak ada penduduk tetap', 'Luas': '14 juta km²', 'Suhu': '-89,2°C (terdingin)', 'Es': '90% es dunia' }, landmarks: [ { name: 'McMurdo', country: 'Antartika', icon: '🏛️', info: 'Stasiun penelitian.' }, { name: 'Erebus', country: 'Antartika', icon: '🌋', info: 'Gunung berapi aktif.' }, { name: 'Ross', country: 'Antartika', icon: '🧊', info: 'Gletser terbesar.' }, { name: 'Kutub Selatan', country: 'Antartika', icon: '🧭', info: 'Titik paling selatan.' } ], facts: [ 'Gurun terbesar di dunia', 'Tak ada pohon atau semak', 'Es tebal 4,8 kilometer' ] }
+        };
+
+        const quizData = [
+            { q: 'Gunung tertinggi di dunia?', opts: ['Kilimanjaro', 'Everest', 'Fuji', 'Kinabalu'], ans: 1 },
+            { q: 'Sungai terpanjang di dunia?', opts: ['Amazon', 'Nil', 'Kongo', 'Niger'], ans: 1 },
+            { q: 'Ekonomi terbesar dunia?', opts: ['Kanada', 'Meksiko', 'AS', 'Kuba'], ans: 2 },
+            { q: 'Hutan hujan terbesar?', opts: ['Kongo', 'Amazon', 'Borneo', 'Tasmania'], ans: 1 },
+            { q: 'Berapa % es di Antartika?', opts: ['50%', '70%', '80%', '90%'], ans: 3 },
+            { q: 'Menara Eiffel di negara?', opts: ['Inggris', 'Prancis', 'Jerman', 'Italia'], ans: 1 },
+            { q: 'Terumbu karang terbesar?', opts: ['Great Barrier Reef', 'Belize', 'Red Sea', 'Caledonia'], ans: 0 },
+            { q: 'Borobudur di negara?', opts: ['Thailand', 'Indonesia', 'Kamboja', 'Vietnam'], ans: 1 },
+            { q: 'Jumlah negara Afrika?', opts: ['30', '44', '54', '64'], ans: 2 },
+            { q: 'Negara terkecil dunia?', opts: ['Monaco', 'Liechtenstein', 'Vatican', 'San Marino'], ans: 2 }
+        ];
+
+        const studentData = { name: '', school: '', visited: new Set(), stamps: [] };
+        let quizIndex = 0, quizScore = [], selectedAns = null;
+        let mapPolygonSeries = null;
+        let mapInitialized = false;
+
+        document.getElementById('loginForm').onsubmit = (e) => {
+            e.preventDefault();
+            studentData.name = document.getElementById('studentName').value.trim();
+            studentData.school = document.getElementById('schoolName').value.trim();
+            
+            document.getElementById('userName').textContent = studentData.name;
+            document.getElementById('userSchool').textContent = studentData.school;
+            document.getElementById('passportName').textContent = studentData.name;
+            document.getElementById('passportSchool').textContent = studentData.school;
+            
+            showPage('mapPage');
+            generatePages();
+            startMusic();
+            
+            // Initialize map after page is shown
+            setTimeout(() => {
+                if (!mapInitialized) {
+                    initAmChartsMap();
+                    mapInitialized = true;
+                }
+            }, 100);
+        };
+
+        // ===== MUSIC CONTROLS =====
+        function startMusic() {
+            const music = document.getElementById('bgMusic');
+            const toggle = document.getElementById('musicToggle');
+            toggle.classList.add('visible');
+            music.volume = 0.4; // soft background level
+            
+            // Browsers require user interaction before audio plays
+            // Login form submit counts as interaction, so this should work
+            const playPromise = music.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(() => {
+                    // If autoplay still blocked, mark as muted so user can tap to enable
+                    music.muted = true;
+                    toggle.classList.add('muted');
+                    toggle.textContent = '🔇';
+                });
+            }
+        }
+
+        function toggleMusic() {
+            const music = document.getElementById('bgMusic');
+            const toggle = document.getElementById('musicToggle');
+            if (music.paused || music.muted) {
+                music.muted = false;
+                if (music.paused) music.play();
+                toggle.classList.remove('muted');
+                toggle.textContent = '🔊';
+            } else {
+                music.muted = true;
+                toggle.classList.add('muted');
+                toggle.textContent = '🔇';
+            }
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('active', show);
+        }
+
+        // ===== MAP & DRAG-DROP IMPLEMENTATION =====
+        
+        // Geographic bounding boxes for each continent (longitude, latitude)
+        // Order matters: more specific regions checked first
+        const continentGeoBounds = [
+            { id: 'sa', minLon: -82, maxLon: -34, minLat: -56, maxLat: 13 },   // South America (check before NA)
+            { id: 'an', minLon: -180, maxLon: 180, minLat: -90, maxLat: -60 }, // Antarctica
+            { id: 'au', minLon: 110, maxLon: 180, minLat: -50, maxLat: 0 },    // Australia
+            { id: 'na', minLon: -170, maxLon: -52, minLat: 13, maxLat: 84 },   // North America
+            { id: 'eu', minLon: -25, maxLon: 60, minLat: 38, maxLat: 72 },     // Europe (before Asia)
+            { id: 'as', minLon: 26, maxLon: 180, minLat: -10, maxLat: 78 },    // Asia
+            { id: 'af', minLon: -18, maxLon: 52, minLat: -35, maxLat: 38 }     // Africa
+        ];
+        
+        let mapChartInstance = null;
+
+        function initAmChartsMap() {
+            const root = am5.Root.new("chartdiv");
+            if (root._logo) root._logo.dispose();
+            
+            const chart = root.container.children.push(
+                am5map.MapChart.new(root, {
+                    panX: "none",
+                    panY: "none",
+                    wheelX: "none",
+                    wheelY: "none",
+                    projection: am5map.geoNaturalEarth1()
+                })
+            );
+            mapChartInstance = chart;
+
+            mapPolygonSeries = chart.series.push(
+                am5map.MapPolygonSeries.new(root, {
+                    geoJSON: am5geodata_continentsLow
+                })
+            );
+
+            mapPolygonSeries.mapPolygons.template.setAll({
+                interactive: true,
+                stroke: am5.color(0xffffff),
+                strokeWidth: 2,
+                cursorOverStyle: "pointer"
+            });
+
+            mapPolygonSeries.mapPolygons.template.adapters.add("fill", function(fill, target) {
+                const dataItem = target.dataItem;
+                if (!dataItem) return fill;
+                const id = dataItem.get("id");
+                const myId = amchartsToMine[id];
+                if (myId && continentColors[myId]) {
+                    return am5.color(continentColors[myId]);
+                }
+                return fill;
+            });
+
+            // Direct click on continent
+            mapPolygonSeries.mapPolygons.template.events.on("click", function(ev) {
+                const id = ev.target.dataItem.get("id");
+                const myId = amchartsToMine[id];
+                if (myId) visitContinent(myId);
+            });
+
+            mapPolygonSeries.events.on("datavalidated", function() {
+                setTimeout(() => initPlane(), 300);
+            });
+        }
+
+        // Convert screen pixel coordinates to longitude/latitude using amCharts API
+        // Then look up which continent contains that geo-point
+        function detectContinentAtScreen(screenX, screenY) {
+            if (!mapChartInstance) return null;
+            
+            const chartDiv = document.getElementById('chartdiv');
+            const rect = chartDiv.getBoundingClientRect();
+            const localX = screenX - rect.left;
+            const localY = screenY - rect.top;
+            
+            // Make sure point is inside the chart
+            if (localX < 0 || localY < 0 || localX > rect.width || localY > rect.height) {
+                return null;
+            }
+            
+            // Use amCharts MapChart.invert() to convert pixels → geo coordinates
+            try {
+                const geoPoint = mapChartInstance.invert({ x: localX, y: localY });
+                if (!geoPoint) return null;
+                
+                const lon = geoPoint.longitude;
+                const lat = geoPoint.latitude;
+                if (lon == null || lat == null || isNaN(lon) || isNaN(lat)) return null;
+                
+                // Match against continent bounding boxes
+                for (const c of continentGeoBounds) {
+                    if (lon >= c.minLon && lon <= c.maxLon &&
+                        lat >= c.minLat && lat <= c.maxLat) {
+                        return c.id;
+                    }
+                }
+            } catch (err) {
+                console.warn('Geo conversion failed:', err);
+            }
+            return null;
+        }
+
+        function initPlane() {
+            const plane = document.getElementById('plane');
+            const wrap = document.getElementById('mapWrap');
+            let dragging = false;
+            let offsetX = 0, offsetY = 0;
+
+            function getPoint(e) {
+                if (e.touches && e.touches.length > 0) return e.touches[0];
+                if (e.changedTouches && e.changedTouches.length > 0) return e.changedTouches[0];
+                return e;
+            }
+
+            function startDrag(e) {
+                dragging = true;
+                plane.classList.add('dragging');
+                const p = getPoint(e);
+                const rect = plane.getBoundingClientRect();
+                offsetX = p.clientX - rect.left;
+                offsetY = p.clientY - rect.top;
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            function onMove(e) {
+                if (!dragging) return;
+                e.preventDefault();
+                const p = getPoint(e);
+                const wrapRect = wrap.getBoundingClientRect();
+                let x = p.clientX - wrapRect.left - offsetX;
+                let y = p.clientY - wrapRect.top - offsetY;
+                x = Math.max(0, Math.min(x, wrapRect.width - 60));
+                y = Math.max(0, Math.min(y, wrapRect.height - 60));
+                plane.style.left = x + 'px';
+                plane.style.top = y + 'px';
+            }
+
+            function endDrag(e) {
+                if (!dragging) return;
+                dragging = false;
+                plane.classList.remove('dragging');
+                
+                const planeRect = plane.getBoundingClientRect();
+                const cx = planeRect.left + planeRect.width / 2;
+                const cy = planeRect.top + planeRect.height / 2;
+                
+                const foundId = detectContinentAtScreen(cx, cy);
+                if (foundId) {
+                    visitContinent(foundId);
+                }
+            }
+
+            plane.addEventListener('mousedown', startDrag);
+            plane.addEventListener('touchstart', startDrag, { passive: false });
+            window.addEventListener('mousemove', onMove, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('mouseup', endDrag);
+            window.addEventListener('touchend', endDrag);
+            window.addEventListener('touchcancel', endDrag);
+        }
+
+        function visitContinent(id) {
+            showLoading(true);
+            setTimeout(() => {
+                if (!studentData.visited.has(id)) {
+                    studentData.visited.add(id);
+                    studentData.stamps.push({ id, data: continentData[id] });
+                    
+                    // Highlight visited continent on map
+                    if (mapPolygonSeries) {
+                        const targetAmchartsId = Object.keys(amchartsToMine).find(k => amchartsToMine[k] === id);
+                        mapPolygonSeries.mapPolygons.each((polygon) => {
+                            const dataItem = polygon.dataItem;
+                            if (dataItem && dataItem.get("id") === targetAmchartsId) {
+                                polygon.setAll({
+                                    stroke: am5.color(0x2ECC71),
+                                    strokeWidth: 4
+                                });
+                            }
+                        });
+                    }
+                    
+                    document.querySelector(`.legend-item[data-continent="${id}"]`).classList.add('visited');
+                    updateProgress();
+                }
+                showPage('continent-' + id);
+                showLoading(false);
+            }, 600);
+        }
+
+        function updateProgress() {
+            document.getElementById('visitCount').textContent = studentData.visited.size;
+            if (studentData.visited.size === 7) {
+                document.getElementById('quizBtn').disabled = false;
+                document.getElementById('quizBtn').textContent = '📝 Mulai Kuis!';
+            }
+        }
+
+        function generatePages() {
+            const container = document.getElementById('continentPages');
+            container.innerHTML = '';
+            Object.keys(continentData).forEach(key => {
+                const d = continentData[key];
+                const page = document.createElement('div');
+                page.className = 'page continent-page';
+                page.id = 'continent-' + key;
+                page.innerHTML = `
+                    <header><div class="header-content"><h1>🏴‍☠️ Petualangan Bajak Laut</h1>
+                    <div class="header-right">
+                        <button class="passport-btn" onclick="showPassport()">📖 Buku Kapten</button>
+                        <div class="user-badge">${studentData.name} • ${studentData.school}</div>
+                    </div></div></header>
+                    <div class="continent-content">
+                        <button class="back-btn" onclick="goToMap()">⬅️ Kembali Berlayar</button>
+                        <div class="hero">
+                            <div class="hero-icon">${d.icon}</div>
+                            <h2>${d.name}</h2>
+                            <p>${d.description}</p>
+                        </div>
+                        <div class="section">
+                            <h3>📜 Catatan Pelabuhan</h3>
+                            <div class="stats-grid">
+                                ${Object.entries(d.stats).map(([k,v]) => `
+                                    <div class="stat-card"><h4>${k}</h4><p>${v}</p></div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="section">
+                            <h3>💎 Harta Karun yang Ditemukan</h3>
+                            <div class="landmarks-grid">
+                                ${d.landmarks.map((lm, i) => `
+                                    <div class="landmark" onclick="showLandmark('${key}',${i})">
+                                        <div class="landmark-icon">${lm.icon}</div>
+                                        <div class="landmark-name">${lm.name}</div>
+                                        <div>${lm.country}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="section">
+                            <div class="fun-facts">
+                                <h3>⚓ Cerita Kapten</h3>
+                                <ul>${d.facts.map(f => `<li>${f}</li>`).join('')}</ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(page);
+            });
+        }
+
+        function goToMap() { showPage('mapPage'); }
+
+        function showPassport() {
+            const grid = document.getElementById('stampsGrid');
+            const stats = document.getElementById('passportStats');
+            grid.innerHTML = '';
+            studentData.stamps.forEach(s => {
+                const stamp = document.createElement('div');
+                stamp.className = 'stamp ' + s.id;
+                stamp.innerHTML = `
+                    <div class="stamp-icon">${s.data.icon}</div>
+                    <div class="stamp-name">${s.data.name}</div>
+                    <div style="font-size: 0.8rem; color: #7F8C8D; margin-top: 0.5rem;">⚓ DIJELAJAHI</div>
+                `;
+                grid.appendChild(stamp);
+            });
+            const cnt = studentData.stamps.length;
+            stats.textContent = cnt === 0 ? 'Belum ada cap pelayaran' : 
+                                cnt === 7 ? '🎉 Hebat! Semua benua telah dijelajahi, Kapten!' :
+                                `Benua Dijelajahi: ${cnt} dari 7`;
+            showPage('passportPage');
+        }
+
+        function showCertificate() {
+            // Name and school
+            document.getElementById('certName').textContent = studentData.name || '—';
+            document.getElementById('certSchool').textContent = studentData.school || '—';
+            document.getElementById('certSchoolSig').textContent = studentData.school || '—';
+            
+            // Stats
+            const visitedCount = studentData.visited.size;
+            document.getElementById('certContinents').textContent = `${visitedCount}/7`;
+            
+            // Count landmarks (4 per visited continent based on data)
+            let landmarkCount = 0;
+            studentData.visited.forEach(id => {
+                if (continentData[id] && continentData[id].landmarks) {
+                    landmarkCount += continentData[id].landmarks.length;
+                }
+            });
+            document.getElementById('certLandmarks').textContent = landmarkCount;
+            
+            // Quiz score
+            const quizEl = document.getElementById('certQuiz');
+            if (studentData.quizCompleted) {
+                quizEl.textContent = `${studentData.quizPercent}%`;
+            } else {
+                quizEl.textContent = '—';
+                quizEl.style.fontSize = '1rem';
+            }
+            
+            // Stars based on quiz performance (3 if ≥80%, 2 if ≥60%, 1 if <60%, 0 if not done)
+            let starCount = 0;
+            if (studentData.quizCompleted) {
+                if (studentData.quizPercent >= 80) starCount = 3;
+                else if (studentData.quizPercent >= 60) starCount = 2;
+                else starCount = 1;
+            }
+            const starsEl = document.getElementById('certStars');
+            starsEl.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const star = document.createElement('span');
+                star.className = 'cert-star' + (i < starCount ? ' active' : '');
+                star.textContent = '★';
+                starsEl.appendChild(star);
+            }
+            
+            // Level based on continents visited
+            let levelIcon, levelText;
+            if (visitedCount >= 7) {
+                levelIcon = '🏆';
+                levelText = 'Master Geografi';
+            } else if (visitedCount >= 4) {
+                levelIcon = '🗺️';
+                levelText = 'Penjelajah Dunia';
+            } else {
+                levelIcon = '🌱';
+                levelText = 'Petualang Pemula';
+            }
+            document.getElementById('certLevel').innerHTML = 
+                `<span class="cert-level-icon">${levelIcon}</span> ${levelText}`;
+            
+            // Date — formatted in Indonesian
+            const months = ['Januari','Februari','Maret','April','Mei','Juni',
+                            'Juli','Agustus','September','Oktober','November','Desember'];
+            const now = new Date();
+            const dateStr = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+            document.getElementById('certDate').textContent = dateStr;
+            
+            showPage('certificatePage');
+        }
+
+        function startQuiz() {
+            if (studentData.visited.size < 7) return alert('Jelajahi semua benua dulu, Kapten!');
+            quizIndex = 0; quizScore = []; selectedAns = null;
+            showPage('quizPage');
+            showQ();
+        }
+
+        function showQ() {
+            const q = quizData[quizIndex];
+            document.getElementById('quizContainer').innerHTML = `
+                <div class="quiz-header">
+                    <h2>🗡️ Tantangan Bajak Laut</h2>
+                    <p>Pertanyaan ${quizIndex + 1} dari ${quizData.length}</p>
+                </div>
+                <div class="question-card">
+                    <div class="question-text">${q.q}</div>
+                    <div class="options">
+                        ${q.opts.map((o,i) => `
+                            <div class="option" onclick="pickAns(${i})" data-i="${i}">${o}</div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="quiz-btn" id="nextBtn" onclick="submitQ()" disabled>
+                        ${quizIndex < quizData.length - 1 ? 'Lanjut ⚓' : 'Selesai 🏴‍☠️'}
+                    </button>
+                </div>
+            `;
+        }
+
+        function pickAns(i) {
+            selectedAns = i;
+            document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            document.querySelector(`[data-i="${i}"]`).classList.add('selected');
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function submitQ() {
+            const q = quizData[quizIndex];
+            const correct = selectedAns === q.ans;
+            quizScore.push(correct);
+            
+            document.querySelectorAll('.option').forEach((o,i) => {
+                if (i === q.ans) o.classList.add('correct');
+                else if (i === selectedAns) o.classList.add('incorrect');
+                o.style.pointerEvents = 'none';
+            });
+            
+            setTimeout(() => {
+                if (quizIndex < quizData.length - 1) {
+                    quizIndex++; selectedAns = null;
+                    showQ();
+                } else {
+                    showResult();
+                }
+            }, 1500);
+        }
+
+        function showResult() {
+            const score = quizScore.filter(x => x).length;
+            const pct = Math.round((score / quizData.length) * 100);
+            
+            // Persist final quiz score for certificate
+            studentData.quizCompleted = true;
+            studentData.quizScore = score;
+            studentData.quizTotal = quizData.length;
+            studentData.quizPercent = pct;
+            
+            const emoji = pct >= 80 ? '🏴‍☠️' : pct >= 60 ? '⚓' : '💪';
+            const msg = pct >= 80 ? 'Luar biasa, Kapten! Kau bajak laut sejati!' :
+                        pct >= 60 ? 'Bagus, Kapten! Terus berlayar!' :
+                        'Semangat! Pelajari lagi peta pelayaranmu!';
+            
+            document.getElementById('quizContainer').innerHTML = `
+                <div class="quiz-result">
+                    <div class="result-emoji">${emoji}</div>
+                    <h3 style="font-family: 'Baloo 2', cursive; font-size: 2.5rem; color: #4a2c1a;">Hasil Tantangan</h3>
+                    <div class="result-score">${score}/${quizData.length}</div>
+                    <p style="font-size: 2rem; margin: 1rem 0;">${pct}%</p>
+                    <p style="font-size: 1.3rem; margin-bottom: 2rem;">${msg}</p>
+                    <button class="quiz-btn" onclick="goToMap()">Kembali Berlayar</button>
+                </div>
+            `;
+        }
+
+        function showLandmark(cKey, lIdx) {
+            const lm = continentData[cKey].landmarks[lIdx];
+            document.getElementById('modalContent').innerHTML = `
+                <div class="modal-icon">${lm.icon}</div>
+                <h3>${lm.name}</h3>
+                <p style="font-size: 1.2rem; color: #8b0000; margin-bottom: 1rem; font-weight: 600;">${lm.country}</p>
+                <p style="font-size: 1.1rem; line-height: 1.8; color: #4a2c1a;">${lm.info}</p>
+                <button class="close-btn" onclick="closeModal()">Tutup</button>
+            `;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
